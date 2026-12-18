@@ -351,13 +351,19 @@ def alertar(itens, cfg, agora):
     link_painel = f'\n\n👉 <a href="{html.escape(painel)}">Abrir o painel</a>' if painel else ""
     agora_s = agora.isoformat(timespec="minutes")
 
-    if alertados is None:  # primeira execução
+    os.makedirs(os.path.dirname(ARQ_ALERTADOS), exist_ok=True)
+    with open(os.path.join(os.path.dirname(ARQ_ALERTADOS), "LEIA.txt"), "w", encoding="utf-8") as f:
+        f.write("Lista das licitações já avisadas no Telegram (para não repetir aviso).\n")
+
+    if alertados is None:  # primeira execução com o Telegram configurado
+        if not tem_telegram:
+            log("Telegram ainda não configurado — o resumo inicial sai quando ele for configurado.")
+            return
         alertados = {i["id"]: agora_s for i in alvo}
-        if tem_telegram:
-            nomes = ", ".join(sorted(cats_alerta))
-            enviar_telegram(f"✅ <b>Radar de Licitações ativado!</b>\n\nAgora há <b>{len(alvo)}</b> licitações "
-                            f"abertas de <b>{html.escape(nomes)}</b> no Brasil. A partir de agora eu aviso aqui "
-                            f"cada nova que aparecer.\n\nPara outros serviços, pesquise no painel.{link_painel}")
+        nomes = ", ".join(sorted(cats_alerta))
+        enviar_telegram(f"✅ <b>Radar de Licitações ativado!</b>\n\nAgora há <b>{len(alvo)}</b> licitações "
+                        f"abertas de <b>{html.escape(nomes)}</b> no Brasil. A partir de agora eu aviso aqui "
+                        f"cada nova que aparecer.\n\nPara outros serviços, pesquise no painel.{link_painel}")
         salvar_alertados(alertados, agora)
         return
 
