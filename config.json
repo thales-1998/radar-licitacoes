@@ -1,0 +1,116 @@
+{
+  "_leia": "Configuração do Radar de Licitações. Os termos são expressões regulares aplicadas ao texto do objeto SEM acentos e em minúsculas (ex.: escreva 'climatizacao', não 'climatização'). \\b = limite de palavra. Edite à vontade e salve: a próxima coleta já usa a nova lista.",
+  "painel_url": "",
+  "ufs": [],
+  "_ufs": "Lista vazia = Brasil inteiro. Para limitar, use siglas: [\"RJ\", \"ES\", \"SP\"]",
+  "modalidades": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "_modalidades": "4 Concorrência Eletrônica | 5 Concorrência Presencial | 6 Pregão Eletrônico | 7 Pregão Presencial | 8 Dispensa | 9 Inexigibilidade | 12 Credenciamento",
+  "valor_minimo": 0,
+  "_valor_minimo": "Ignora licitações com valor estimado informado abaixo deste (as com valor sigiloso/não informado continuam aparecendo).",
+  "dias_manter_encerradas": 45,
+  "categorias": [
+    {
+      "nome": "Limpeza de Dutos",
+      "alertar": true,
+      "termos": [
+        "limpeza (e higienizacao )?(d[aeo]s? )?(rede de )?dutos",
+        "higienizacao (e limpeza )?(d[aeo]s? )?(rede de )?dutos",
+        "\\bdutos? de (ar|climatizacao|ventilacao|exaustao|insuflamento|retorno|renovacao)",
+        "rede de dutos",
+        "\\bdutos?\\b.{0,80}(ar[\\s-]?condicionad|climatiza|exaust|ventila|coifa)",
+        "(ar[\\s-]?condicionad|climatiza|exaust|ventila|coifa).{0,80}\\bdutos?\\b",
+        "\\bnadca\\b"
+      ],
+      "excluir": [
+        "\\besgoto",
+        "\\bpluvia",
+        "\\bgas\\b",
+        "drenagem"
+      ]
+    },
+    {
+      "nome": "Climatização e Refrigeração",
+      "alertar": false,
+      "termos": [
+        "ar[\\s-]?condicionad",
+        "condicionador(es)? de ar",
+        "climatiza",
+        "refrigeracao",
+        "\\bpmoc\\b",
+        "\\bhvac\\b",
+        "\\bchillers?\\b",
+        "fan[\\s-]?coils?",
+        "self[\\s-]?contained",
+        "\\bvr[fv]\\b",
+        "\\bsplit(s|ao|oes)?\\b",
+        "camaras? frias?",
+        "centra(l|is) de ar",
+        "aparelhos? de ar\\b"
+      ],
+      "excluir": [
+        "automotiv",
+        "\\bveicul",
+        "\\bfrota\\b"
+      ]
+    },
+    {
+      "nome": "Exaustão e Coifas",
+      "alertar": false,
+      "termos": [
+        "exaust(ao|or|ores)\\b",
+        "\\bcoifas?\\b",
+        "qualidade do ar",
+        "renovacao de ar"
+      ],
+      "excluir": [
+        "automotiv",
+        "\\bveicul"
+      ]
+    },
+    {
+      "nome": "Manutenção Predial",
+      "alertar": false,
+      "termos": [
+        "manutencao predial",
+        "manutencao (preventiva e corretiva |corretiva e preventiva )?(d[aoe]s? )?(instalacoes|edificacoes|edificios|predios|imoveis)",
+        "\\bfacilities\\b"
+      ],
+      "excluir": []
+    },
+    {
+      "nome": "Construção Civil",
+      "alertar": false,
+      "termos": [
+        "construcao civil",
+        "obras? de (construcao|reforma|ampliacao|adequacao|engenharia)",
+        "servicos? (comuns )?de engenharia",
+        "reforma (e ampliacao )?(d[aoe]s? |predial)",
+        "\\bdivisorias?\\b",
+        "\\bforros?\\b",
+        "serralheria",
+        "\\besquadrias?\\b",
+        "portas? de vidro",
+        "box(es)? de vidro",
+        "vidros? temperados?",
+        "\\bdrywall\\b"
+      ],
+      "excluir": [
+        "pavimenta",
+        "\\brodovi",
+        "\\bestradas?\\b",
+        "asfalt",
+        "saneamento",
+        "\\bpontes?\\b",
+        "\\bvicinal"
+      ]
+    }
+  ],
+  "_categorias": "Todas as licitações abertas ficam no painel para pesquisa. As categorias só marcam as que interessam à Precisa; \"alertar\": true manda aviso no Telegram.",
+  "max_alertas_por_execucao": 25
+}
