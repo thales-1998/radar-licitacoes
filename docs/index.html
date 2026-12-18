@@ -97,7 +97,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font
   <div class="top">
     <div class="brand">
       <div class="logo">P</div>
-      <div><h1>Radar de Licitações</h1><small>Precisa Comércio e Soluções em Refrigeração · licitações de todo o Brasil (PNCP) + Sesc RJ</small></div>
+      <div><h1>Radar de Licitações</h1><small>Precisa Comércio e Soluções em Refrigeração · licitações de todo o Brasil (PNCP) + Sesc RJ e Firjan</small></div>
     </div>
     <div class="upd" id="upd">carregando…</div>
   </div>
@@ -139,7 +139,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font
       <option value="todas">Todas</option>
     </select>
     <h3>Fonte</h3>
-    <select id="fonte"><option value="">Todas</option><option value="pncp">PNCP (órgãos públicos)</option><option value="Sesc RJ">Sesc RJ</option></select>
+    <select id="fonte"><option value="">Todas</option><option value="pncp">PNCP (órgãos públicos)</option></select>
     <h3>Estado (UF)</h3>
     <select id="uf"><option value="">Brasil inteiro</option></select>
     <h3>Modalidade</h3>
@@ -170,7 +170,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font
 </main>
 
 <footer>
-  <span>Fontes: Portal Nacional de Contratações Públicas (pncp.gov.br) e portal de compras do Sesc RJ. Sempre confira o edital antes de participar.</span>
+  <span>Fontes: Portal Nacional de Contratações Públicas (pncp.gov.br) e portais de compras do Sesc RJ e da Firjan. Sempre confira o edital antes de participar.</span>
   <span>Funil salvo neste navegador ·
     <button class="linkbtn" id="exp">exportar</button> ·
     <button class="linkbtn" id="imp">importar</button>
@@ -238,6 +238,8 @@ function preparar(dados){
   $("#cats").innerHTML = cats.map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   const ufs = [...new Set(ITENS.map(i => i.uf).filter(Boolean))].sort();
   $("#uf").innerHTML += ufs.map(u => `<option>${u}</option>`).join("");
+  const fontes = [...new Set(ITENS.map(i => i.fonte).filter(Boolean))].sort();
+  $("#fonte").innerHTML += fontes.map(f => `<option>${esc(f)}</option>`).join("");
   const mods = [...new Set(ITENS.map(i => i.modalidade).filter(Boolean))].sort();
   $("#mod").innerHTML += mods.map(m => `<option>${esc(m)}</option>`).join("");
   restaurarFiltros();
