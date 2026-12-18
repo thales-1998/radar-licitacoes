@@ -1,0 +1,72 @@
+name: Coletar licitações
+
+on:
+  schedule:
+    # Horários em UTC. Dias úteis: 6h, 9h, 12h, 15h e 18h de Brasília.
+    - cron: "17 9,12,15,18,21 * * 1-5"
+    # Sábado e domingo: uma vez, às 9h de Brasília.
+    - cron: "17 12 * * 0,6"
+  workflow_dispatch: {}   # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write   # salvar a lista de licitações já avisadas
+  pages: write      # publicar o painel
+  id-token: write
+
+concurrency:
+  group: coleta
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Recuperar a base da rodada anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: docs/dados/oportunidades.json
+          key: base-${{ github.run_id }}
+          restore-keys: base-
+
+      - name: Buscar no PNCP e avisar no Telegram
+        run: python coletor.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PAINEL_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+      - name: Guardar a base para a próxima rodada
+        uses: actions/cache/save@v4
+        with:
+          path: docs/dados/oportunidades.json
+          key: base-${{ github.run_id }}
+
+      - name: Salvar a lista de avisos enviados
+        run: |
+          git config user.name "radar-licitacoes"
+          git config user.email "radar-licitacoes@users.noreply.github.com"
+          git add estado
+          if git diff --staged --quiet; then
+            echo "Sem mudanças."
+          else
+            git commit -m "avisos $(date -u +%Y-%m-%d_%H%M)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publicar o painel
+        id: deploy
+        uses: actions/deploy-pages@v4
