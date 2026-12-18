@@ -113,10 +113,28 @@
   ],
   "_categorias": "Todas as licitações abertas ficam no painel para pesquisa. As categorias só marcam as que interessam à Precisa; \"alertar\": true manda aviso no Telegram.",
   "max_alertas_por_execucao": 25,
-  "sesc_rj": {
-    "ativo": true,
-    "dias_publicacao": 60,
-    "max_processos": 300
-  },
-  "_sesc_rj": "Também traz os editais do portal de compras do Sesc RJ (egov.paradigmabs.com.br/sescrj), publicados nos últimos dias_publicacao dias. Credenciamentos ficam até 1 ano."
+  "portais_paradigma": [
+    {
+      "nome": "Sesc RJ",
+      "ativo": true,
+      "base": "https://egov.paradigmabs.com.br/sescrj/portal",
+      "prefixo": "SESCRJ",
+      "orgao": "SESC RJ",
+      "uf": "RJ",
+      "dias_publicacao": 60,
+      "max_processos": 300
+    },
+    {
+      "nome": "Firjan",
+      "ativo": true,
+      "base": "https://portaldecompras.firjan.com.br/portal",
+      "prefixo": "FIRJAN",
+      "orgao": "FIRJAN SESI/SENAI RJ",
+      "uf": "RJ",
+      "dias_publicacao": 45,
+      "max_processos": 400,
+      "link_direto": false
+    }
+  ],
+  "_portais_paradigma": "Portais do Sistema S na plataforma Paradigma (lista de editais pública, sem login). Para incluir outro (ex.: Senac, Sesi de outro estado), copie um bloco e troque nome, base e prefixo. dias_publicacao: até quantos dias depois de publicado o edital continua aparecendo (credenciamentos ficam 1 ano)."
 }

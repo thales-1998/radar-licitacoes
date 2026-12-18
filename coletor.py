@@ -110,17 +110,17 @@ def buscar_pncp(cfg):
     return registros, falhas
 
 
-# ------------------------------------------------------------- Sesc RJ ----
-# Portal de compras do Sesc RJ (Paradigma). O Sesc segue regulamento próprio e
-# não publica no PNCP. A lista de editais do portal é pública (sem login).
+# ------------------------------------------------- portais Paradigma ----
+# Sistema S (Sesc RJ, Firjan SESI/SENAI etc.) segue regulamento próprio e não
+# publica no PNCP. Vários usam a plataforma Paradigma, cuja lista de editais é
+# pública (sem login). Cada portal fica configurado em "portais_paradigma".
 
-SESC_BASE = "https://egov.paradigmabs.com.br/sescrj/portal"
-SESC_EXCLUIR = re.compile(r"homolog|encerr|cancel|revog|desert|fracass|anulad|suspens|adjudic|conclu", re.I)
+PARADIGMA_EXCLUIR = re.compile(r"homolog|encerr|cancel|revog|desert|fracass|anulad|suspens|adjudic|conclu", re.I)
 
 
-def _post_sesc(metodo, corpo):
+def _post_paradigma(base, metodo, corpo):
     req = urllib.request.Request(
-        f"{SESC_BASE}/WebService/Servicos.asmx/{metodo}", data=corpo.encode("utf-8"),
+        f"{base}/WebService/Servicos.asmx/{metodo}", data=corpo.encode("utf-8"),
         headers={"Content-Type": "application/json; charset=utf-8", "Accept": "application/json",
                  "User-Agent": "RadarLicitacoes/1.0 (uso pessoal)"})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -134,26 +134,24 @@ def _data_net(s):
     return datetime.fromtimestamp(int(m.group(0)) / 1000, BRT).isoformat(timespec="minutes")[:16]
 
 
-def buscar_sesc_rj(cfg):
-    conf = cfg.get("sesc_rj") or {}
-    if not conf.get("ativo", True):
-        return []
+def buscar_paradigma(portal):
+    nome, base = portal["nome"], portal["base"].rstrip("/")
     agora = datetime.now(BRT)
     dto = {"nAnoFinalizacao": 0, "tmpTipoMuralProcesso": 2, "nCdModulo": 0, "nCdModalidade": 0,
            "nCdModalidadeFase": 0, "nCdTipoModalidade": 0, "tmpTipoMuralVisao": 0, "nCdSituacao": 0,
            "nCdTipoProcesso": 0, "nCdEmpresa": 0, "sNrProcesso": "", "nCdProcesso": 0, "sDsObjeto": "",
            "sDtPeriodoDe": "", "sDtPeriodoAte": "", "sOrdenarPor": "NCDPROCESSO", "sOrdenarPorDirecao": "DESC",
-           "dtoPaginacao": {"nPaginaDe": 1, "nPaginaAte": conf.get("max_processos", 300)},
+           "dtoPaginacao": {"nPaginaDe": 1, "nPaginaAte": portal.get("max_processos", 300)},
            "dtoIdioma": {"nCdIdioma": 1}}
     try:
-        lista = _post_sesc("PesquisarProcessos", "{dtoProcesso:" + json.dumps(dto) + "}") or []
+        lista = _post_paradigma(base, "PesquisarProcessos", "{dtoProcesso:" + json.dumps(dto) + "}") or []
     except Exception as e:
-        log(f"Sesc RJ: não consegui ler o portal ({e})")
+        log(f"{nome}: não consegui ler o portal ({e})")
         return []
-    dias = conf.get("dias_publicacao", 60)
+    dias = portal.get("dias_publicacao", 60)
     regs = []
     for x in lista:
-        if SESC_EXCLUIR.search(x.get("sDsImagem") or ""):
+        if PARADIGMA_EXCLUIR.search(x.get("sDsImagem") or ""):
             continue
         pub = _data_net(x.get("tDtInicial"))
         modal = (x.get("sNmModalidade") or "").strip()
@@ -161,33 +159,36 @@ def buscar_sesc_rj(cfg):
         if not pub or parse_data(pub) < agora - timedelta(days=limite):
             continue
         enc = _data_net(x.get("tDtFinal"))
-        try:  # a data da sessão só vem no detalhe
-            det = _post_sesc("PesquisarProcessoDetalhes", "{dtoProcesso:" + json.dumps({
+        if not enc:
+          try:  # quando a lista não traz o prazo, ele vem no detalhe
+            det = _post_paradigma(base, "PesquisarProcessoDetalhes", "{dtoProcesso:" + json.dumps({
                 "nCdProcesso": x["nCdProcesso"], "nCdModulo": x.get("nCdModulo"), "nCdSituacao": x.get("nCdSituacao"),
                 "sNrProcesso": x.get("sNrEdital"), "nCdEdital": x.get("nCdEdital"), "tmpTipoMuralProcesso": 2,
                 "dtoIdioma": {"nCdIdioma": 1}}) + "}")
             det = det[0] if isinstance(det, list) else (det or {})
-            enc = _data_net(det.get("tDtAberturaSessao")) or _data_net(det.get("tDtFinal")) or enc
-            time.sleep(0.3)
-        except Exception:
+            enc = _data_net(det.get("tDtFinal")) or _data_net(det.get("tDtAberturaSessao"))
+            time.sleep(0.2)
+          except Exception:
             pass
         if enc and parse_data(enc) < agora:
             continue
         nr = (x.get("sNrEdital") or x.get("sNrProcessoDisplay") or "").strip()
+        unidade = re.sub(r"^[\d./-]+\s*-\s*", "", (x.get("sNmEmpresa") or "").strip())  # tira o CNPJ do nome
         regs.append({
-            "id": f"SESCRJ-{x['nCdProcesso']}",
+            "id": f"{portal['prefixo']}-{x['nCdProcesso']}",
             "o": re.sub(r"\s+", " ", (x.get("sDsObjeto") or "")).strip()[:700],
-            "g": f"SESC RJ · {(x.get('sNmEmpresa') or '').strip()}",
-            "uf": "RJ",
-            "md": f"Sesc · {modal or 'Processo'}",
+            "g": f"{portal.get('orgao', nome)} · {unidade}" if unidade else portal.get("orgao", nome),
+            "uf": portal.get("uf", "RJ"),
+            "md": f"{nome} · {modal or 'Processo'}",
             "e": enc,
             "p": pub,
             "n": nr,
-            "f": "Sesc RJ",
-            "lp": f"{SESC_BASE}/Mural.aspx?" + urllib.parse.urlencode(
-                {"nNmTela": "E", "sDsProcesso": nr, "nCdModulo": x.get("nCdModulo")}),
+            "f": nome,
+            "lp": (f"{base}/Mural.aspx?" + urllib.parse.urlencode(
+                {"nNmTela": "E", "sDsProcesso": nr, "nCdModulo": x.get("nCdModulo")}))
+            if portal.get("link_direto", True) else f"{base}/Mural.aspx?nNmTela=E",
         })
-    log(f"Sesc RJ: {len(regs)} processos recentes em aberto")
+    log(f"{nome}: {len(regs)} processos recentes em aberto")
     return regs
 
 
@@ -494,7 +495,8 @@ def main():
     encontrados = filtrar(registros, cfg)
     if not args.amostra:
         cats = compilar_categorias(cfg)
-        for it in buscar_sesc_rj(cfg):
+        portais = [p for p in cfg.get("portais_paradigma", []) if p.get("ativo", True)]
+        for it in (r for p in portais for r in buscar_paradigma(p)):
             c, t = classificar(normalizar(it["o"]), cats)
             if c:
                 it.update({"c": c, "t": t, "un": it["g"]})
