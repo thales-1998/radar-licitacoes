@@ -1,0 +1,4 @@
+__pycache__/
+*.tmp
+amostra*.json
+docs/dados/oportunidades.json
