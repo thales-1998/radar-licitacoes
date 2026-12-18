@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Licitações · Precisa</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --bg:#f3f5f8; --card:#fff; --ink:#14202e; --ink2:#566476; --line:#e2e7ee;
+  --navy:#0d2b45; --blue:#1572c4; --blue-soft:#e6f1fb; --cyan:#12a3c4;
+  --red:#d23b3b; --red-soft:#fdecec; --amber:#b86e00; --amber-soft:#fff4e0;
+  --green:#1d8a4e; --green-soft:#e5f5ec; --grey-soft:#eef1f5;
+  --r:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--blue)}
+header{background:var(--navy);color:#fff;padding:18px 20px 0}
+.top{max-width:1180px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand h1{margin:0;font-size:20px;letter-spacing:.2px}
+.brand small{display:block;color:#a9bfd4;font-size:12.5px;margin-top:2px}
+.upd{color:#a9bfd4;font-size:12.5px;text-align:right}
+.upd b{color:#fff;font-weight:600}
+.tiles{max-width:1180px;margin:16px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;transform:translateY(22px)}
+.tile{background:var(--card);color:var(--ink);border-radius:var(--r);padding:12px 14px;box-shadow:0 2px 10px rgba(13,43,69,.10);cursor:pointer;border:2px solid transparent}
+.tile:hover{border-color:var(--blue-soft)}
+.tile .n{font-size:26px;font-weight:750;line-height:1.1}
+.tile .l{font-size:12.5px;color:var(--ink2)}
+.tile.red .n{color:var(--red)} .tile.green .n{color:var(--green)} .tile.blue .n{color:var(--blue)}
+main{max-width:1180px;margin:40px auto 40px;padding:0 20px;display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+aside{background:var(--card);border-radius:var(--r);padding:16px;position:sticky;top:12px;border:1px solid var(--line)}
+aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);margin:16px 0 6px}
+aside h3:first-child{margin-top:0}
+input[type=search],input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.linkbtn{background:none;border:0;color:var(--blue);cursor:pointer;font:inherit;font-size:12.5px;padding:0}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.bar .count{color:var(--ink2);font-size:14px}
+.bar select{width:auto}
+.warn{background:var(--amber-soft);color:var(--amber);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--line)}
+.card.s-analisando{border-left-color:var(--amber)}
+.card.s-participar{border-left-color:var(--green)}
+.card.s-descartada{opacity:.55}
+.card.closed{background:#fafbfc}
+.meta1{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--grey-soft);color:var(--ink2);white-space:nowrap}
+.tag.cat{background:var(--blue-soft);color:var(--blue)}
+.tag.new{background:var(--cyan);color:#fff;font-weight:700}
+.tag.prazo-urg{background:var(--red-soft);color:var(--red);font-weight:650}
+.tag.prazo-med{background:var(--amber-soft);color:var(--amber);font-weight:650}
+.tag.prazo-ok{background:var(--green-soft);color:var(--green)}
+.tag.prazo-fim{background:var(--grey-soft);color:var(--ink2)}
+.obj{font-weight:600;font-size:15px;margin:2px 0 8px}
+.obj mark{background:#fff1a8;color:inherit;border-radius:3px;padding:0 1px}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px 16px;font-size:13px;color:var(--ink2)}
+.grid b{color:var(--ink);font-weight:600}
+.compl{font-size:12.5px;color:var(--ink2);margin-top:6px;display:none;white-space:pre-wrap}
+.card.open .compl{display:block}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.links{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;align-items:center}
+.status{display:flex;gap:4px;flex-wrap:wrap}
+.status .btn.on[data-s=analisando]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.status .btn.on[data-s=participar]{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.status .btn.on[data-s=descartada]{background:var(--grey-soft);border-color:#9aa6b4}
+.nota{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;resize:vertical;min-height:34px;display:none}
+.card.has-note .nota,.card.edit-note .nota{display:block}
+.empty{text-align:center;color:var(--ink2);padding:50px 10px;background:var(--card);border-radius:var(--r);border:1px dashed var(--line)}
+.more{display:block;margin:14px auto}
+footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toggle-f{display:none}
+@media (max-width:860px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  main{grid-template-columns:1fr;margin-top:60px}
+  aside{position:static;display:none}
+  aside.show{display:block}
+  .toggle-f{display:inline-block}
+  .upd{text-align:left}
+  .grid{grid-template-columns:1fr 1fr}
+  .grid .g-org{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div><h1>Radar de Licitações</h1><small>Precisa Comércio e Soluções em Refrigeração · licitações de todo o Brasil (PNCP)</small></div>
+    </div>
+    <div class="upd" id="upd">carregando…</div>
+  </div>
+  <div class="tiles">
+    <div class="tile blue" data-preset="abertas"><div class="n" id="t-abertas">–</div><div class="l">abertas nos serviços da Precisa</div></div>
+    <div class="tile" data-preset="dutos"><div class="n" id="t-dutos">–</div><div class="l">de limpeza de dutos</div></div>
+    <div class="tile red" data-preset="urgentes"><div class="n" id="t-urg">–</div><div class="l">da Precisa encerram em até 3 dias</div></div>
+    <div class="tile green" data-preset="participar"><div class="n" id="t-part">–</div><div class="l">marcadas “vou participar”</div></div>
+  </div>
+</header>
+
+<main>
+  <aside id="filtros">
+    <h3>Pesquisar qualquer serviço</h3>
+    <input type="search" id="q" placeholder="ex.: jardinagem, elevador, gerador…">
+    <h3>Mostrar</h3>
+    <select id="escopo">
+      <option value="precisa">Serviços da Precisa</option>
+      <option value="todas">Todas as licitações do Brasil</option>
+    </select>
+    <h3>Categorias da Precisa</h3>
+    <div class="chips" id="cats"></div>
+    <h3>Prazo</h3>
+    <select id="prazo">
+      <option value="abertas">Propostas abertas</option>
+      <option value="3">Encerram em até 3 dias</option>
+      <option value="7">Encerram em até 7 dias</option>
+      <option value="15">Encerram em até 15 dias</option>
+      <option value="encerradas">Já encerradas</option>
+      <option value="todas">Todas</option>
+    </select>
+    <h3>Meu funil</h3>
+    <select id="status">
+      <option value="ativas">Tudo menos descartadas</option>
+      <option value="nova">Ainda não analisadas</option>
+      <option value="analisando">Analisando</option>
+      <option value="participar">Vou participar</option>
+      <option value="descartada">Descartadas</option>
+      <option value="todas">Todas</option>
+    </select>
+    <h3>Estado (UF)</h3>
+    <select id="uf"><option value="">Brasil inteiro</option></select>
+    <h3>Modalidade</h3>
+    <select id="mod"><option value="">Todas</option></select>
+    <h3>Esfera</h3>
+    <select id="esfera">
+      <option value="">Todas</option><option value="F">Federal</option><option value="E">Estadual</option><option value="M">Municipal</option>
+    </select>
+    <h3>Valor estimado mínimo (R$)</h3>
+    <input type="number" id="vmin" min="0" step="1000" placeholder="0">
+    <h3></h3>
+    <button class="linkbtn" id="limpar">Limpar filtros</button>
+  </aside>
+
+  <section>
+    <div class="bar">
+      <div><button class="btn small toggle-f" id="tf">☰ Filtros</button> <span class="count" id="count"></span></div>
+      <select id="ord">
+        <option value="prazo">Prazo mais próximo</option>
+        <option value="recentes">Publicadas mais recentemente</option>
+        <option value="valor">Maior valor</option>
+      </select>
+    </div>
+    <div id="aviso"></div>
+    <div id="lista"></div>
+    <button class="btn more" id="mais" hidden>Mostrar mais</button>
+  </section>
+</main>
+
+<footer>
+  <span>Fonte: Portal Nacional de Contratações Públicas (pncp.gov.br). Sempre confira o edital antes de participar.</span>
+  <span>Funil salvo neste navegador ·
+    <button class="linkbtn" id="exp">exportar</button> ·
+    <button class="linkbtn" id="imp">importar</button>
+    <input type="file" id="impf" accept=".json" hidden></span>
+</footer>
+
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const LS = "radar_precisa_funil_v1";
+const POR_PAGINA = 40;
+let ITENS = [], FUNIL = {}, limite = POR_PAGINA, catsOn = new Set(), soNovas = false;
+
+function lerFunil(){ try{ return JSON.parse(localStorage.getItem(LS)) || {}; }catch(e){ return {}; } }
+function gravarFunil(){ try{ localStorage.setItem(LS, JSON.stringify(FUNIL)); }catch(e){} }
+FUNIL = lerFunil();
+
+const BRT = s => { if(!s) return null; const d = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : s + "-03:00"); return isNaN(d) ? null : d; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => v ? v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : "Não informado";
+const dt = d => d ? d.toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
+const st = id => (FUNIL[id] && FUNIL[id].s) || "nova";
+const norm = s => (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+function destacar(texto, termos){
+  if(!termos || !termos.length) return esc(texto);
+  // normaliza caractere a caractere para manter as posições do texto original
+  const chars = Array.from(texto);
+  const n = chars.map(c => { const x = norm(c); return x.length === 1 ? x : (x[0] || " "); }).join("");
+  const marcas = new Array(chars.length).fill(false);
+  termos.forEach(t => { const tt = norm(t); if(!tt) return;
+    let i = n.indexOf(tt); while(i >= 0){ let k = i; for(;k<i+tt.length;k++) marcas[k]=true;
+      while(k < n.length && /[a-z0-9]/.test(n[k])) marcas[k++] = true; // completa a palavra
+      i = n.indexOf(tt, k); } });
+  let out = "", dentro = false;
+  chars.forEach((c,i) => { if(marcas[i] && !dentro){ out += "<mark>"; dentro = true; }
+    if(!marcas[i] && dentro){ out += "</mark>"; dentro = false; } out += esc(c); });
+  return out + (dentro ? "</mark>" : "");
+}
+
+function prazoTag(enc, agora){
+  if(!enc) return '<span class="tag">sem prazo informado</span>';
+  const h = (enc - agora) / 36e5;
+  if(h < 0) return '<span class="tag prazo-fim">encerrada</span>';
+  if(h < 24) return `<span class="tag prazo-urg">encerra em ${Math.max(1,Math.round(h))}h</span>`;
+  const d = Math.floor(h/24);
+  const cls = d <= 3 ? "prazo-urg" : d <= 7 ? "prazo-med" : "prazo-ok";
+  return `<span class="tag ${cls}">encerra em ${d} dia${d>1?"s":""}</span>`;
+}
+
+function preparar(dados){
+  // o arquivo usa nomes curtos para ficar leve
+  ITENS = (dados.itens||[]).map(c => { const i = {
+    id:c.id, objeto:c.o||"", orgao:c.g||"", municipio:c.m, uf:c.uf, esfera:c.es, modalidade:c.md, valor:c.v,
+    numero:c.n, link_pncp:c.lp, srp:c.srp, categorias:c.c||[], termos:c.t||[], unidade:c.un, disputa:c.d,
+    complemento:c.cp, link_origem:c.lo, portal:c.pt,
+    _enc: BRT(c.e), _pub: BRT(c.p), _visto: BRT(c.vi) };
+    i._busca = norm([i.objeto,i.complemento,i.orgao,i.unidade,i.municipio,i.uf,i.numero,i.id].join(" "));
+    return i; });
+  const at = BRT(dados.atualizado_em);
+  const agora0 = new Date();
+  $("#upd").innerHTML = `Atualizado em <b>${dt(at)}</b><br>${ITENS.filter(i => !i._enc || i._enc >= agora0).length.toLocaleString("pt-BR")} licitações abertas no Brasil`;
+  if(dados.coleta_incompleta) $("#aviso").innerHTML = '<div class="warn">A última coleta não conseguiu ler todo o PNCP (instabilidade do portal). A próxima rodada completa.</div>';
+  const cats = [...new Set(ITENS.flatMap(i => i.categorias))].sort((a,b) => (b==="Limpeza de Dutos") - (a==="Limpeza de Dutos") || a.localeCompare(b));
+  $("#cats").innerHTML = cats.map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  const ufs = [...new Set(ITENS.map(i => i.uf).filter(Boolean))].sort();
+  $("#uf").innerHTML += ufs.map(u => `<option>${u}</option>`).join("");
+  const mods = [...new Set(ITENS.map(i => i.modalidade).filter(Boolean))].sort();
+  $("#mod").innerHTML += mods.map(m => `<option>${esc(m)}</option>`).join("");
+  restaurarFiltros();
+  render();
+}
+
+function filtrar(){
+  const agora = new Date();
+  const q = norm($("#q").value).trim().split(/\s+/).filter(Boolean);
+  const escopo = $("#escopo").value;
+  const prazo = $("#prazo").value, stF = $("#status").value, uf = $("#uf").value,
+        mod = $("#mod").value, esf = $("#esfera").value, vmin = +$("#vmin").value || 0;
+  return ITENS.filter(i => {
+    if(escopo === "precisa" && !i.categorias.length && !FUNIL[i.id]) return false;
+    const aberta = !i._enc || i._enc >= agora;
+    if(prazo === "abertas" && !aberta) return false;
+    if(prazo === "encerradas" && aberta) return false;
+    if(/^\d+$/.test(prazo) && (!i._enc || i._enc < agora || (i._enc - agora) > prazo*864e5)) return false;
+    const s = st(i.id);
+    if(stF === "ativas" && s === "descartada") return false;
+    if(!["ativas","todas"].includes(stF) && s !== stF) return false;
+    if(uf && i.uf !== uf) return false;
+    if(mod && i.modalidade !== mod) return false;
+    if(esf && i.esfera !== esf) return false;
+    if(vmin && !(i.valor >= vmin)) return false;
+    if(soNovas && !(i._visto && agora - i._visto < 864e5)) return false;
+    if(catsOn.size && !(i.categorias||[]).some(c => catsOn.has(c))) return false;
+    if(q.length && !q.every(t => i._busca.includes(t))) return false;
+    return true;
+  });
+}
+
+function ordenar(l){
+  const o = $("#ord").value;
+  if(o === "valor") return l.sort((a,b) => (b.valor||0) - (a.valor||0));
+  if(o === "recentes") return l.sort((a,b) => (b._pub||0) - (a._pub||0));
+  return l.sort((a,b) => (a._enc||Infinity) - (b._enc||Infinity));
+}
+
+function card(i, agora){
+  const s = st(i.id), nota = (FUNIL[i.id] && FUNIL[i.id].nota) || "";
+  const nova = i._visto && (agora - i._visto) < 864e5;
+  const fechada = i._enc && i._enc < agora;
+  const local = [i.municipio, i.uf].filter(Boolean).join(" / ");
+  const esfera = {F:"Federal",E:"Estadual",M:"Municipal",D:"Distrital"}[i.esfera] || "";
+  return `<article class="card s-${s}${fechada?" closed":""}${nota?" has-note":""}" data-id="${esc(i.id)}">
+    <div class="meta1">
+      ${nova ? '<span class="tag new">NOVA</span>' : ""}
+      ${prazoTag(i._enc, agora)}
+      ${(i.categorias||[]).map(c => `<span class="tag cat">${esc(c)}</span>`).join("")}
+      <span class="tag">${esc(i.modalidade||"")}${i.srp?" · SRP":""}</span>
+      ${i.disputa ? `<span class="tag">Disputa: ${esc(i.disputa)}</span>` : ""}
+    </div>
+    <div class="obj">${destacar(i.objeto, i.termos.concat(QTERMOS))}</div>
+    <div class="grid">
+      <div class="g-org">🏛 <b>${esc(i.orgao)}</b>${i.unidade && i.unidade !== i.orgao ? `<br><span>${esc(i.unidade)}</span>` : ""}</div>
+      <div>📍 <b>${esc(local)}</b><br>${esfera}</div>
+      <div>💰 <b>${brl(i.valor)}</b><br>⏰ até ${dt(i._enc)}</div>
+    </div>
+    ${i.complemento ? `<div class="compl">${esc(i.complemento)}</div>` : ""}
+    <textarea class="nota" placeholder="Anotações (salvas neste navegador)…">${esc(nota)}</textarea>
+    <div class="actions">
+      <div class="links">
+        ${i.link_pncp ? `<a href="${esc(i.link_pncp)}" target="_blank" rel="noopener">📄 Edital e anexos (PNCP)</a>` : ""}
+        ${i.link_origem ? `<a href="${esc(i.link_origem)}" target="_blank" rel="noopener">↗ ${esc(i.portal||"Portal da disputa")}</a>` : ""}
+        ${i.complemento ? '<button class="linkbtn" data-a="compl">+ detalhes</button>' : ""}
+        <button class="linkbtn" data-a="nota">✎ anotar</button>
+        <span style="color:#98a3b0">nº ${esc(i.numero)}</span>
+      </div>
+      <div class="status">
+        ${[["analisando","Analisando"],["participar","Vou participar"],["descartada","Descartar"]].map(([k,l]) =>
+          `<button class="btn small${s===k?" on":""}" data-s="${k}">${l}</button>`).join("")}
+      </div>
+    </div>
+  </article>`;
+}
+
+let QTERMOS = [];
+function render(){
+  const agora = new Date();
+  QTERMOS = norm($("#q").value).trim().split(/\s+/).filter(t => t.length > 2);
+  const l = ordenar(filtrar());
+  $("#count").textContent = `${l.length} oportunidade${l.length===1?"":"s"}${soNovas?" novas nas últimas 24h · ":""}`;
+  if(soNovas) $("#count").innerHTML += ' <button class="linkbtn" id="vtodas">ver todas</button>';
+  $("#lista").innerHTML = l.length ? l.slice(0, limite).map(i => card(i, agora)).join("")
+    : `<div class="empty">Nada com esses filtros.${$("#escopo").value==="precisa" ? ' <button class="linkbtn" id="vertudo">Procurar em todas as licitações do Brasil</button>' : " Tente afrouxar a busca."}</div>`;
+  $("#mais").hidden = l.length <= limite;
+  const abertas = ITENS.filter(i => i.categorias.length && (!i._enc || i._enc >= agora));
+  $("#t-abertas").textContent = abertas.length;
+  $("#t-dutos").textContent = abertas.filter(i => i.categorias.includes("Limpeza de Dutos")).length;
+  $("#t-urg").textContent = abertas.filter(i => i._enc && i._enc - agora <= 3*864e5).length;
+  $("#t-part").textContent = ITENS.filter(i => st(i.id) === "participar").length;
+  salvarFiltros();
+}
+
+const CAMPOS = ["q","escopo","prazo","status","uf","mod","esfera","vmin","ord"];
+function salvarFiltros(){ try{ sessionStorage.setItem(LS+"_f", JSON.stringify({c:[...catsOn], v:CAMPOS.map(k => $("#"+k).value)})); }catch(e){} }
+function restaurarFiltros(){ try{ const f = JSON.parse(sessionStorage.getItem(LS+"_f")); if(!f) return;
+  CAMPOS.forEach((k,n) => { if(f.v[n] != null) $("#"+k).value = f.v[n]; });
+  catsOn = new Set(f.c); document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", catsOn.has(c.dataset.c)));
+}catch(e){} }
+
+// eventos
+let tmr;
+CAMPOS.forEach(k => $("#"+k).addEventListener(k==="q"||k==="vmin" ? "input" : "change", () => {
+  if(k === "q" && $("#q").value.trim() && !catsOn.size) $("#escopo").value = "todas"; // pesquisa livre olha o Brasil todo
+  if(k === "q" && !$("#q").value.trim()) $("#escopo").value = "precisa";
+  clearTimeout(tmr); tmr = setTimeout(() => { limite = POR_PAGINA; render(); }, 150); }));
+$("#cats").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return;
+  catsOn.has(c.dataset.c) ? catsOn.delete(c.dataset.c) : catsOn.add(c.dataset.c);
+  c.classList.toggle("on"); limite = POR_PAGINA; render(); });
+$("#mais").onclick = () => { limite += POR_PAGINA; render(); };
+$("#tf").onclick = () => $("#filtros").classList.toggle("show");
+$("#limpar").onclick = () => { soNovas = false; $("#q").value=""; $("#escopo").value="precisa"; $("#prazo").value="abertas"; $("#status").value="ativas"; $("#uf").value="";
+  $("#mod").value=""; $("#esfera").value=""; $("#vmin").value=""; catsOn.clear();
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("on")); render(); };
+document.querySelectorAll(".tile").forEach(t => t.onclick = () => {
+  $("#limpar").click();
+  const p = t.dataset.preset;
+  if(p === "urgentes") $("#prazo").value = "3";
+  if(p === "participar") $("#status").value = "participar";
+  if(p === "dutos"){ catsOn.add("Limpeza de Dutos"); document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", catsOn.has(c.dataset.c))); }
+  render();
+});
+$("#count").addEventListener("click", e => { if(e.target.id === "vtodas") $("#limpar").click(); });
+document.addEventListener("click", e => { if(e.target.id === "vertudo"){ $("#escopo").value = "todas"; render(); } });
+$("#lista").addEventListener("click", e => {
+  const card = e.target.closest(".card"); if(!card) return; const id = card.dataset.id;
+  const b = e.target.closest("[data-s]");
+  if(b){ const s = b.dataset.s; FUNIL[id] = FUNIL[id] || {};
+    FUNIL[id].s = FUNIL[id].s === s ? "nova" : s; FUNIL[id].t = Date.now(); gravarFunil(); render(); return; }
+  const a = e.target.closest("[data-a]"); if(!a) return;
+  if(a.dataset.a === "compl") card.classList.toggle("open");
+  if(a.dataset.a === "nota"){ card.classList.add("edit-note"); card.querySelector(".nota").focus(); }
+});
+$("#lista").addEventListener("input", e => { if(!e.target.classList.contains("nota")) return;
+  const id = e.target.closest(".card").dataset.id; FUNIL[id] = FUNIL[id] || {}; FUNIL[id].nota = e.target.value; gravarFunil(); });
+$("#exp").onclick = () => { const b = new Blob([JSON.stringify(FUNIL,null,1)],{type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "funil-licitacoes.json"; a.click(); };
+$("#imp").onclick = () => $("#impf").click();
+$("#impf").onchange = e => { const f = e.target.files[0]; if(!f) return; f.text().then(t => {
+  try{ Object.assign(FUNIL, JSON.parse(t)); gravarFunil(); render(); alert("Funil importado."); }catch(err){ alert("Arquivo inválido."); } }); };
+
+fetch("dados/oportunidades.json?t=" + Date.now()).then(r => { if(!r.ok) throw 0; return r.json(); }).then(preparar)
+  .catch(() => { $("#upd").textContent = "sem dados ainda";
+    $("#lista").innerHTML = '<div class="empty">Ainda não há dados. A primeira coleta roda alguns minutos depois de ativar o GitHub Actions.</div>'; });
+})();
+</script>
+</body>
+</html>
