@@ -65,7 +65,9 @@ def baixar_json(url, tentativas=5):
         except urllib.error.HTTPError as e:
             if e.code == 204:
                 return None
-            if e.code in (400, 404, 422):
+            if e.code == 429:
+                espera = max(espera, int(e.headers.get("Retry-After") or 0) or 20)
+            elif e.code in (400, 404, 422):
                 log(f"  PNCP recusou a consulta ({e.code}): {url}")
                 return None
             log(f"  erro HTTP {e.code} (tentativa {n}/{tentativas})")
@@ -85,7 +87,7 @@ def buscar_pncp(cfg):
             pagina = 1
             while True:
                 params = {"dataFinal": data_final, "codigoModalidadeContratacao": mod,
-                          "pagina": pagina, "tamanhoPagina": 500}
+                          "pagina": pagina, "tamanhoPagina": 50}  # máximo aceito pelo PNCP
                 if uf:
                     params["uf"] = uf
                 url = BASE + "?" + urllib.parse.urlencode(params)
@@ -104,8 +106,89 @@ def buscar_pncp(cfg):
                 if pagina >= total_pag or not resp.get("paginasRestantes"):
                     break
                 pagina += 1
-                time.sleep(0.4)
+                time.sleep(1.0)  # o PNCP limita a quantidade de consultas por minuto (erro 429)
     return registros, falhas
+
+
+# ------------------------------------------------------------- Sesc RJ ----
+# Portal de compras do Sesc RJ (Paradigma). O Sesc segue regulamento próprio e
+# não publica no PNCP. A lista de editais do portal é pública (sem login).
+
+SESC_BASE = "https://egov.paradigmabs.com.br/sescrj/portal"
+SESC_EXCLUIR = re.compile(r"homolog|encerr|cancel|revog|desert|fracass|anulad|suspens|adjudic|conclu", re.I)
+
+
+def _post_sesc(metodo, corpo):
+    req = urllib.request.Request(
+        f"{SESC_BASE}/WebService/Servicos.asmx/{metodo}", data=corpo.encode("utf-8"),
+        headers={"Content-Type": "application/json; charset=utf-8", "Accept": "application/json",
+                 "User-Agent": "RadarLicitacoes/1.0 (uso pessoal)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read()).get("d")
+
+
+def _data_net(s):
+    m = re.search(r"-?\d+", s or "")
+    if not m or int(m.group(0)) < 946684800000:  # antes de 2000 = vazio
+        return None
+    return datetime.fromtimestamp(int(m.group(0)) / 1000, BRT).isoformat(timespec="minutes")[:16]
+
+
+def buscar_sesc_rj(cfg):
+    conf = cfg.get("sesc_rj") or {}
+    if not conf.get("ativo", True):
+        return []
+    agora = datetime.now(BRT)
+    dto = {"nAnoFinalizacao": 0, "tmpTipoMuralProcesso": 2, "nCdModulo": 0, "nCdModalidade": 0,
+           "nCdModalidadeFase": 0, "nCdTipoModalidade": 0, "tmpTipoMuralVisao": 0, "nCdSituacao": 0,
+           "nCdTipoProcesso": 0, "nCdEmpresa": 0, "sNrProcesso": "", "nCdProcesso": 0, "sDsObjeto": "",
+           "sDtPeriodoDe": "", "sDtPeriodoAte": "", "sOrdenarPor": "NCDPROCESSO", "sOrdenarPorDirecao": "DESC",
+           "dtoPaginacao": {"nPaginaDe": 1, "nPaginaAte": conf.get("max_processos", 300)},
+           "dtoIdioma": {"nCdIdioma": 1}}
+    try:
+        lista = _post_sesc("PesquisarProcessos", "{dtoProcesso:" + json.dumps(dto) + "}") or []
+    except Exception as e:
+        log(f"Sesc RJ: não consegui ler o portal ({e})")
+        return []
+    dias = conf.get("dias_publicacao", 60)
+    regs = []
+    for x in lista:
+        if SESC_EXCLUIR.search(x.get("sDsImagem") or ""):
+            continue
+        pub = _data_net(x.get("tDtInicial"))
+        modal = (x.get("sNmModalidade") or "").strip()
+        limite = 365 if "credenciamento" in modal.lower() else dias
+        if not pub or parse_data(pub) < agora - timedelta(days=limite):
+            continue
+        enc = _data_net(x.get("tDtFinal"))
+        try:  # a data da sessão só vem no detalhe
+            det = _post_sesc("PesquisarProcessoDetalhes", "{dtoProcesso:" + json.dumps({
+                "nCdProcesso": x["nCdProcesso"], "nCdModulo": x.get("nCdModulo"), "nCdSituacao": x.get("nCdSituacao"),
+                "sNrProcesso": x.get("sNrEdital"), "nCdEdital": x.get("nCdEdital"), "tmpTipoMuralProcesso": 2,
+                "dtoIdioma": {"nCdIdioma": 1}}) + "}")
+            det = det[0] if isinstance(det, list) else (det or {})
+            enc = _data_net(det.get("tDtAberturaSessao")) or _data_net(det.get("tDtFinal")) or enc
+            time.sleep(0.3)
+        except Exception:
+            pass
+        if enc and parse_data(enc) < agora:
+            continue
+        nr = (x.get("sNrEdital") or x.get("sNrProcessoDisplay") or "").strip()
+        regs.append({
+            "id": f"SESCRJ-{x['nCdProcesso']}",
+            "o": re.sub(r"\s+", " ", (x.get("sDsObjeto") or "")).strip()[:700],
+            "g": f"SESC RJ · {(x.get('sNmEmpresa') or '').strip()}",
+            "uf": "RJ",
+            "md": f"Sesc · {modal or 'Processo'}",
+            "e": enc,
+            "p": pub,
+            "n": nr,
+            "f": "Sesc RJ",
+            "lp": f"{SESC_BASE}/Mural.aspx?" + urllib.parse.urlencode(
+                {"nNmTela": "E", "sDsProcesso": nr, "nCdModulo": x.get("nCdModulo")}),
+        })
+    log(f"Sesc RJ: {len(regs)} processos recentes em aberto")
+    return regs
 
 
 # ------------------------------------------------------------- filtros ----
@@ -409,6 +492,13 @@ def main():
         sys.exit(1)
 
     encontrados = filtrar(registros, cfg)
+    if not args.amostra:
+        cats = compilar_categorias(cfg)
+        for it in buscar_sesc_rj(cfg):
+            c, t = classificar(normalizar(it["o"]), cats)
+            if c:
+                it.update({"c": c, "t": t, "un": it["g"]})
+            encontrados[it["id"]] = it
     log(f"{len(encontrados)} abertas; {sum(1 for i in encontrados.values() if i.get('c'))} nas categorias da Precisa")
 
     anterior = carregar_anterior(cfg)

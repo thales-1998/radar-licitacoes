@@ -112,5 +112,11 @@
     }
   ],
   "_categorias": "Todas as licitações abertas ficam no painel para pesquisa. As categorias só marcam as que interessam à Precisa; \"alertar\": true manda aviso no Telegram.",
-  "max_alertas_por_execucao": 25
+  "max_alertas_por_execucao": 25,
+  "sesc_rj": {
+    "ativo": true,
+    "dias_publicacao": 60,
+    "max_processos": 300
+  },
+  "_sesc_rj": "Também traz os editais do portal de compras do Sesc RJ (egov.paradigmabs.com.br/sescrj), publicados nos últimos dias_publicacao dias. Credenciamentos ficam até 1 ano."
 }

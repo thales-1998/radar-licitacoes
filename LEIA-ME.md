@@ -7,6 +7,8 @@ Plataforma pessoal de busca de licitações, no lugar do Siga Pregão.
 1. atualiza o **painel** (um site só seu, que abre no PC ou no celular). Lá dá para **pesquisar qualquer serviço** em todas as licitações abertas, e os serviços da Precisa já aparecem separados por categoria;
 2. manda no **Telegram** só as licitações novas de **limpeza de dutos**.
 
+Além do PNCP, ele também lê os editais do **portal de compras do Sesc RJ** (egov.paradigmabs.com.br/sescrj). O Sesc segue regulamento próprio e não publica no PNCP. A lista de editais desse portal é pública, então não precisa de login.
+
 Custo: **R$ 0**. Não precisa servidor nem deixar o computador ligado.
 
 ---
@@ -51,6 +53,7 @@ Edite o `config.json` direto no GitHub (clique no arquivo e depois no lápis):
 - **`ufs`**: deixe `[]` para o Brasil inteiro ou limite a coleta, por exemplo `["RJ","ES","GO"]`.
 - **`modalidades`**: os padrões são Concorrência, Pregão e Dispensa.
 - **`valor_minimo`**: corta licitações pequenas demais.
+- **`sesc_rj`**: liga ou desliga a leitura do portal do Sesc RJ. `dias_publicacao` diz até quantos dias depois de publicado um edital continua aparecendo. O portal não informa o prazo de proposta na lista, então, quando o prazo não vem, o painel mostra "prazo: ver edital".
 
 ## Usar o painel
 - Ao abrir, o painel mostra os **serviços da Precisa**. Escrevendo qualquer coisa em **Pesquisar qualquer serviço**, a busca passa a olhar **todas** as licitações abertas do Brasil, no objeto, no órgão e na cidade.
