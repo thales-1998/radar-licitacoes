@@ -97,7 +97,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font
   <div class="top">
     <div class="brand">
       <div class="logo">P</div>
-      <div><h1>Radar de Licitações</h1><small>Precisa Comércio e Soluções em Refrigeração · licitações de todo o Brasil (PNCP)</small></div>
+      <div><h1>Radar de Licitações</h1><small>Precisa Comércio e Soluções em Refrigeração · licitações de todo o Brasil (PNCP) + Sesc RJ</small></div>
     </div>
     <div class="upd" id="upd">carregando…</div>
   </div>
@@ -138,6 +138,8 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font
       <option value="descartada">Descartadas</option>
       <option value="todas">Todas</option>
     </select>
+    <h3>Fonte</h3>
+    <select id="fonte"><option value="">Todas</option><option value="pncp">PNCP (órgãos públicos)</option><option value="Sesc RJ">Sesc RJ</option></select>
     <h3>Estado (UF)</h3>
     <select id="uf"><option value="">Brasil inteiro</option></select>
     <h3>Modalidade</h3>
@@ -168,7 +170,7 @@ footer{max-width:1180px;margin:0 auto 30px;padding:0 20px;color:var(--ink2);font
 </main>
 
 <footer>
-  <span>Fonte: Portal Nacional de Contratações Públicas (pncp.gov.br). Sempre confira o edital antes de participar.</span>
+  <span>Fontes: Portal Nacional de Contratações Públicas (pncp.gov.br) e portal de compras do Sesc RJ. Sempre confira o edital antes de participar.</span>
   <span>Funil salvo neste navegador ·
     <button class="linkbtn" id="exp">exportar</button> ·
     <button class="linkbtn" id="imp">importar</button>
@@ -210,7 +212,7 @@ function destacar(texto, termos){
 }
 
 function prazoTag(enc, agora){
-  if(!enc) return '<span class="tag">sem prazo informado</span>';
+  if(!enc) return '<span class="tag">prazo: ver edital</span>';
   const h = (enc - agora) / 36e5;
   if(h < 0) return '<span class="tag prazo-fim">encerrada</span>';
   if(h < 24) return `<span class="tag prazo-urg">encerra em ${Math.max(1,Math.round(h))}h</span>`;
@@ -224,7 +226,7 @@ function preparar(dados){
   ITENS = (dados.itens||[]).map(c => { const i = {
     id:c.id, objeto:c.o||"", orgao:c.g||"", municipio:c.m, uf:c.uf, esfera:c.es, modalidade:c.md, valor:c.v,
     numero:c.n, link_pncp:c.lp, srp:c.srp, categorias:c.c||[], termos:c.t||[], unidade:c.un, disputa:c.d,
-    complemento:c.cp, link_origem:c.lo, portal:c.pt,
+    complemento:c.cp, link_origem:c.lo, portal:c.pt, fonte:c.f,
     _enc: BRT(c.e), _pub: BRT(c.p), _visto: BRT(c.vi) };
     i._busca = norm([i.objeto,i.complemento,i.orgao,i.unidade,i.municipio,i.uf,i.numero,i.id].join(" "));
     return i; });
@@ -247,7 +249,7 @@ function filtrar(){
   const q = norm($("#q").value).trim().split(/\s+/).filter(Boolean);
   const escopo = $("#escopo").value;
   const prazo = $("#prazo").value, stF = $("#status").value, uf = $("#uf").value,
-        mod = $("#mod").value, esf = $("#esfera").value, vmin = +$("#vmin").value || 0;
+        mod = $("#mod").value, fonte = $("#fonte").value, esf = $("#esfera").value, vmin = +$("#vmin").value || 0;
   return ITENS.filter(i => {
     if(escopo === "precisa" && !i.categorias.length && !FUNIL[i.id]) return false;
     const aberta = !i._enc || i._enc >= agora;
@@ -258,6 +260,8 @@ function filtrar(){
     if(stF === "ativas" && s === "descartada") return false;
     if(!["ativas","todas"].includes(stF) && s !== stF) return false;
     if(uf && i.uf !== uf) return false;
+    if(fonte === "pncp" && i.fonte) return false;
+    if(fonte && fonte !== "pncp" && i.fonte !== fonte) return false;
     if(mod && i.modalidade !== mod) return false;
     if(esf && i.esfera !== esf) return false;
     if(vmin && !(i.valor >= vmin)) return false;
@@ -284,6 +288,7 @@ function card(i, agora){
   return `<article class="card s-${s}${fechada?" closed":""}${nota?" has-note":""}" data-id="${esc(i.id)}">
     <div class="meta1">
       ${nova ? '<span class="tag new">NOVA</span>' : ""}
+      ${i.fonte ? `<span class="tag" style="background:#fff1d6;color:#8a5a00;font-weight:650">${esc(i.fonte)}</span>` : ""}
       ${prazoTag(i._enc, agora)}
       ${(i.categorias||[]).map(c => `<span class="tag cat">${esc(c)}</span>`).join("")}
       <span class="tag">${esc(i.modalidade||"")}${i.srp?" · SRP":""}</span>
@@ -299,7 +304,7 @@ function card(i, agora){
     <textarea class="nota" placeholder="Anotações (salvas neste navegador)…">${esc(nota)}</textarea>
     <div class="actions">
       <div class="links">
-        ${i.link_pncp ? `<a href="${esc(i.link_pncp)}" target="_blank" rel="noopener">📄 Edital e anexos (PNCP)</a>` : ""}
+        ${i.link_pncp ? `<a href="${esc(i.link_pncp)}" target="_blank" rel="noopener">📄 Edital e anexos (${esc(i.fonte || "PNCP")})</a>` : ""}
         ${i.link_origem ? `<a href="${esc(i.link_origem)}" target="_blank" rel="noopener">↗ ${esc(i.portal||"Portal da disputa")}</a>` : ""}
         ${i.complemento ? '<button class="linkbtn" data-a="compl">+ detalhes</button>' : ""}
         <button class="linkbtn" data-a="nota">✎ anotar</button>
@@ -331,7 +336,7 @@ function render(){
   salvarFiltros();
 }
 
-const CAMPOS = ["q","escopo","prazo","status","uf","mod","esfera","vmin","ord"];
+const CAMPOS = ["q","escopo","prazo","status","fonte","uf","mod","esfera","vmin","ord"];
 function salvarFiltros(){ try{ sessionStorage.setItem(LS+"_f", JSON.stringify({c:[...catsOn], v:CAMPOS.map(k => $("#"+k).value)})); }catch(e){} }
 function restaurarFiltros(){ try{ const f = JSON.parse(sessionStorage.getItem(LS+"_f")); if(!f) return;
   CAMPOS.forEach((k,n) => { if(f.v[n] != null) $("#"+k).value = f.v[n]; });
@@ -349,7 +354,7 @@ $("#cats").addEventListener("click", e => { const c = e.target.closest(".chip");
   c.classList.toggle("on"); limite = POR_PAGINA; render(); });
 $("#mais").onclick = () => { limite += POR_PAGINA; render(); };
 $("#tf").onclick = () => $("#filtros").classList.toggle("show");
-$("#limpar").onclick = () => { soNovas = false; $("#q").value=""; $("#escopo").value="precisa"; $("#prazo").value="abertas"; $("#status").value="ativas"; $("#uf").value="";
+$("#limpar").onclick = () => { soNovas = false; $("#q").value=""; $("#escopo").value="precisa"; $("#prazo").value="abertas"; $("#status").value="ativas"; $("#fonte").value=""; $("#uf").value="";
   $("#mod").value=""; $("#esfera").value=""; $("#vmin").value=""; catsOn.clear();
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("on")); render(); };
 document.querySelectorAll(".tile").forEach(t => t.onclick = () => {
